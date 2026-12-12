@@ -65,8 +65,8 @@ function gradientTex(values,rect=false){
   const c=document.createElement('canvas');c.width=c.height=256;
   const ctx=c.getContext('2d');
   if(rect){
-    ctx.shadowColor='black';ctx.shadowBlur=21;ctx.fillStyle='#000';
-    ctx.fillRect(37,34,182,188);ctx.fillRect(38,35,180,186);
+    ctx.shadowColor='black';ctx.shadowBlur=38;ctx.fillStyle='#000';
+    ctx.fillRect(41,40,174,176);ctx.globalCompositeOperation="destination-in";const soft=ctx.createRadialGradient(128,128,50,128,128,128);soft.addColorStop(0,"#000");soft.addColorStop(1,"#0000");ctx.fillStyle=soft;ctx.fillRect(0,0,256,256);
   }else{
     const g=ctx.createRadialGradient(128,128,0,128,128,128);for(const [p,a] of values)g.addColorStop(p,'rgba(255,255,255,'+a+')');
     ctx.fillStyle=g;ctx.fillRect(0,0,256,256);
@@ -88,6 +88,69 @@ function surface(kind){
   return new T.MeshStandardMaterial(opts);
 }
 
+// The flap is a separate connected island in the optimized wing geometry.
+// Keep the two swan-neck supports and end plates fixed in all three modes.
+function extractFlap(g) {
+  const pos=g.attributes.position, indices=g.index.array;
+  const parent=Int32Array.from({length:pos.count},(_,i)=>i);
+  function root(i){while(parent[i]!==i)i=parent[i];return i}
+  for(let i=0;i<indices.length;i+=3){
+    const a=root(indices[i]);parent[root(indices[i+1])]=a;parent[root(indices[i+2])]=a;
+  }
+  const ids=new Set();
+  for(let i=0;i<pos.count;i++)if(Math.abs(pos.getX(i))<.2&&pos.getZ(i)<-2.14&&pos.getY(i)>1.23)ids.add(root(i));
+  const split=[],rest=[];
+  for(let i=0;i<indices.length;i+=3){
+    const group=ids.has(root(indices[i]))?split:rest;
+    group.push(indices[i],indices[i+1],indices[i+2]);
+  }
+  if(!split.length)return null;
+  const flap=new T.BufferGeometry();
+  flap.setAttribute('position',g.attributes.position);
+  flap.setAttribute('normal',g.attributes.normal);
+  flap.setIndex(split);g.setIndex(rest);
+  return flap;
+}
+function makeFinish(rotor){
+  const c=document.createElement('canvas');c.width=1024;c.height=rotor?1024:512;
+  const x=c.getContext('2d');x.fillStyle='white';x.fillRect(0,0,c.width,c.height);
+  if(rotor){
+    x.translate(512,512);
+    for(let i=0;i<512;i++){
+      const v=149+Math.round(52*(.5+.5*Math.sin(i*18.123)))+Math.round(22*Math.cos(i*.083));
+      x.strokeStyle='rgb('+v+','+v+','+v+')';x.lineWidth=1.6;
+      x.beginPath();x.arc(0,0,i,0,Math.PI*2);x.stroke();
+    }
+    for(let j=0;j<28;j++){
+      x.rotate(Math.PI*2/28);
+      for(let k=0;k<5;k++){
+        const a=.008*k*k,r=298+35*k;
+        x.beginPath();x.arc(r*Math.cos(a),r*Math.sin(a),7,0,Math.PI*2);
+        x.fillStyle='#131416';x.fill();x.strokeStyle='#eee';x.lineWidth=1.2;x.stroke();
+      }
+    }
+    x.beginPath();x.arc(0,0,246,0,Math.PI*2);x.fillStyle='#666';x.fill();
+    x.lineWidth=3;x.strokeStyle='#f0f0f0';x.stroke();
+  }else{
+    x.translate(185,376);x.transform(.73,0,-.19,.52,0,0);
+    x.fillStyle='#141414';
+    document.querySelectorAll('#letters path').forEach((el,i)=>{
+      const p=new Path2D(el.getAttribute('d'));
+      if(i<3)x.fill(p,'evenodd');
+      else {x.lineWidth=14;x.strokeStyle='#141414';x.stroke(p)}
+    });
+  }
+  const m=new T.CanvasTexture(c);m.anisotropy=4;m.colorSpace=T.SRGBColorSpace;return m;
+}
+function mapFinish(g,node,rotor){
+  const p=g.attributes.position,coords=new Float32Array(p.count*2),side=Math.sign(node.translation[0]);
+  for(let i=0;i<p.count;i++){
+    coords[2*i]=.5-(p.getZ(i)-(rotor?(node.translation[2]<0?-1.289:1.1665):0))*side/(rotor?.465:1.3);
+    coords[2*i+1]=rotor?.5+(p.getY(i)-.304)/.465:(p.getY(i)-.225)/.665;
+  }
+  g.setAttribute('uv',new T.BufferAttribute(coords,2));
+}
+
 export async function showroom(canvas) {
   const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:true,powerPreference:'high-performance'});
   renderer.setClearColor(0,0);renderer.outputColorSpace=T.SRGBColorSpace;
@@ -100,17 +163,23 @@ export async function showroom(canvas) {
   scene.add(new T.HemisphereLight(0xf4f5ff,0x14151a,.6));
   const mats={},base=new T.Group();scene.add(base);
   const wheels=[],moves=[],spots=[];
+  const badge=surface('paint'),disc=surface('disc');
+  badge.map=makeFinish(false);
+  disc.map=makeFinish(true);disc.color.setHex(0xbcbebf);disc.metalness=.56;
+  let activeFlap;
   const flare=gradientTex([[0,1],[.08,.64],[.25,.18],[.65,.026],[1,0]]);
   const contact=gradientTex([[0,.94],[.43,.68],[.74,.23],[1,0]]);
   const plate=gradientTex([],true);
   function shadow(x,z,width,depth,opacity,map=contact){
     const sh=new T.Mesh(new T.PlaneGeometry(width,depth),new T.MeshBasicMaterial({map,color:0,transparent:true,depthWrite:false,opacity}));
-    sh.rotation.x=-Math.PI*.5;sh.position.set(x,-.025,z);base.add(sh);return sh;
+    sh.rotation.x=-Math.PI*.5;sh.position.set(x,-.082,z);base.add(sh);return sh;
   }
-  shadow(0,0,3.6,6.2,.96);shadow(0,0,2.43,5.53,.92,plate);
+  shadow(0,0,3.36,6.12,.98);shadow(0,0,2.3,5.26,.62,plate);
   for(const {node,geometry,kind} of parts){
     const name=node.name.split('__')[0];
-    const m=mats[kind]??=surface(kind);
+    const decorated=kind==='paint'&&name.startsWith('door_');
+    if(decorated||kind==='disc')mapFinish(geometry,node,kind==='disc');
+    const m=decorated?badge:kind==='disc'?disc:(mats[kind]??=surface(kind));
     const group=new T.Group(),mesh=new T.Mesh(geometry,m);base.add(group);group.add(mesh);
     const side=Math.sign(node.translation[0]),rear=node.translation[2]<0;
     let offset=[0,0,0],pivot,angle=0;
@@ -121,7 +190,17 @@ export async function showroom(canvas) {
     }else if(name.startsWith('brake'))offset=[side*.45,.17,0];
     else if(name==='hood')offset=[0,.73,.32];
     else if(name==='roof')offset=[0,.91,-.06];
-    else if(name==='wing'){offset=[0,.73,-.59];pivot=[0,1.12,-2.04]}
+    else if(name==='wing'){
+      offset=[0,.73,-.59];
+      if(kind==='carbon'){
+        const flapGeometry=extractFlap(geometry);
+        if(flapGeometry){
+          activeFlap=new T.Group();activeFlap.position.set(0,1.234,-2.137);group.add(activeFlap);
+          const flapMesh=new T.Mesh(flapGeometry,m);
+          flapMesh.position.copy(activeFlap.position).negate();activeFlap.add(flapMesh);
+        }
+      }
+    }
     else if(/door_|mirror_|glass_side/.test(name)){offset=[side*.61,.21,0];pivot=[side*.83,.52,.76];angle=-side*.76}
     else if(name==='glass_rear'||name==='decklid')offset=[0,.52,-.24];
     else if(name==='glass_windshield')offset=[0,.48,.12];
@@ -144,11 +223,11 @@ export async function showroom(canvas) {
     const mobile=w/h<=1, aspect=w/h;
     // azimuth, elevation, horizontal field width, focal center, framing anchor
     const viewports=[
-      [angle,8.5,Math.max(mobile?4.99:6.42,3.74*aspect),0,.626,.015,.5,mobile?.55:.553],
-      [90,3.2,Math.max(mobile?4.95:6.28,4.25*aspect),0,.63,0,.5,mobile?.56:.54],
+      [angle,8.5,Math.max(mobile?5.3:6.4,3.74*aspect),0,.626,.015,.5,mobile?.55:.534],
+      [90,3.2,Math.max(mobile?5.28:6.28,4.25*aspect),0,.63,0,.5,mobile?.56:.54],
       [139,17,mobile?2.65:3.64,0,1.065,-1.86,mobile?.48:.672,mobile?.579:.524],
       [71,5.5,mobile?1.46:Math.max(2.06,aspect*1.18),.84,.325,1.166,mobile?.50:.681,mobile?.576:.521],
-      [39,28,Math.max(mobile?7.46:8.45,aspect*5.25),0,.75,.03,.5,mobile?.555:.55],
+      [39,28,Math.max(mobile?6.48:8.9,aspect*6.28),0,.75,.03,.53,mobile?.555:.532],
       [-138,10,Math.max(4.44,aspect*2.85),0,.715,-1.55,mobile?.54:.761,.56],
       [-216,8.1,Math.max(mobile?5.4:6.76,3.99*aspect),0,.602,-.115,mobile?.50:.639,mobile?.62:.56],
       [-305,24,Math.max(6.7,4.29*aspect),0,.57,.02,mobile?.5:.74,mobile?.694:.54]
@@ -166,9 +245,11 @@ export async function showroom(canvas) {
     const eye=s=>Math.sin(s*rad),cs=s=>Math.cos(s*rad);
     const signature=[q.toFixed(5),w,h,az.toFixed(3),el.toFixed(3),stretch.toFixed(4),brake.toFixed(4),flap.toFixed(4),energy.toFixed(2),quality].join('/');
     const rolling=room>.03&&!still;
-    if(last===signature&&!rolling)return;
+    const finishing=last===signature&&!rolling&&quality<1&&time-lastAt>.15;
+    if(last===signature&&!rolling&&!finishing)return;
+    if(finishing)quality=1;
     const gap=time-lastAt;
-    if(!still&&gap>0&&gap<.15){
+    if(!still&&!finishing&&gap>0&&gap<.15){
       frames++;load+=gap;
       if(frames===30){
         if(load>1.16)quality=Math.max(.65,quality-.15);
@@ -177,7 +258,7 @@ export async function showroom(canvas) {
       }
     }
     last=signature;lastAt=time;
-    const pixelRatio=Math.min(devicePixelRatio,2,Math.sqrt(5800000/(w*h)))*quality;
+    const pixelRatio=Math.min(Math.max(w<=700?2:1,devicePixelRatio),2,Math.sqrt(8400000/(w*h)))*Math.max(w<=700?.88:.65,quality);
     const ww=Math.round(w*pixelRatio),hh=Math.round(h*pixelRatio);
     if(ww!==rw||hh!==rh){renderer.setSize(ww,hh,false);rw=ww;rh=hh}
     camera.aspect=aspect;
@@ -192,8 +273,9 @@ export async function showroom(canvas) {
     for(const m of moves){
       m.group.position.copy(m.start).addScaledVector(m.offset,m.wheel?Math.max(stretch,brake*.77):stretch);
       if(m.wheel)m.group.position.z-=brake*1.12; if(m.angle)m.group.rotation.y=stretch*m.angle;
-      if(m.name==='wing')m.group.rotation.x=.155*flap;
+
     }
+    if(activeFlap)activeFlap.rotation.x=-flap*(flap<0?.77:.165);
     renderer.render(scene,camera);
   }
   return {paint};

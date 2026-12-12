@@ -499,3 +499,16 @@ nav .specLink{margin-top:1.5rem}
   .focusCopy{position:static;width:auto;transform:none;padding:14dvh var(--space) 0}
   .focusCopy .switcher,.focusCopy .action{position:absolute}
 }
+
+#world .focusShade{background:linear-gradient(90deg,rgba(5,6,8,.99) 2%,rgba(5,6,8,.82) 31%,transparent 55%)}
+header:before{background:linear-gradient(#000c,#06070950 63%,transparent)}
+@media(max-aspect-ratio:1/1){
+ #world .focusShade{background:linear-gradient(#050608 5%,#050608b3 22%,transparent 42%,transparent 65%,#050608ba 90%)}
+ .stationNav{display:none}
+}
+.live3d .dragTip{opacity:.9}
+.dragTip{bottom:14%}
+@media(min-aspect-ratio:1/1) and (max-aspect-ratio:6/5){
+ .dataLink{gap:1.8vw}
+ .dataLink b{font-size:1.65rem}
+}

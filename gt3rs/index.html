@@ -7,13 +7,13 @@
   <title>911 GT3 RS — в деталях</title>
   <meta name="description" content="Интерактивная студия Porsche 911 GT3 RS. Изучите аэродинамику, раскрутите оппозитную шестёрку и проверьте свою реакцию на старте.">
   <meta property="og:image" content="https://valorin777.github.io/gt3rs/media/pass-1280.webp">
-  <link rel="modulepreload" href="./car.js?v=3"><link rel="icon" href="icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="style.css?v=3">
+  <link rel="modulepreload" href="./car.js?v=4"><link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css?v=4">
   <script defer src="gsap.min.js"></script>
-  <script defer src="motor.js?v=3"></script>
+  <script defer src="motor.js?v=4"></script>
   <script defer src="wind.js"></script>
   <script defer src="atmosphere.js"></script>
-  <script defer src="studio.js?v=3"></script>
+  <script defer src="studio.js?v=4"></script>
 </head>
 <body>
   <svg aria-hidden="true" class="lib" xmlns="http://www.w3.org/2000/svg">
@@ -51,7 +51,7 @@
     </defs>
   </svg>
   <header>
-    <button class="menuToggle textButton" aria-haspopup="dialog" aria-controls="menu"><span class="burger"><i></i><i></i></span><span class="hh">Меню</span></button>
+    <button class="menuToggle textButton" aria-label="Меню" aria-haspopup="dialog" aria-controls="menu"><span class="burger"><i></i><i></i></span><span class="hh">Меню</span></button>
     <a class="wordmark" href="#studio" aria-label="Porsche — в начало"><svg viewBox="0 0 760 52"><use href="#porsche"/></svg></a>
     <div class="tools">
       <button class="sound textButton" aria-label="Звук двигателя" aria-pressed="false"><span class="bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="hh">Звук <span class="toggleText">выкл.</span></span></button>
@@ -172,7 +172,7 @@
     </section>
 <section id="ringlap" aria-label="Нюрбургринг"><div class="scene"><div class="lapText"><h2>Северная петля</h2><p>Нюрбургринг · 20,8 км</p><div class="lapTime">6:49,328</div>
   <p>Йорг Бергмайстер на 911 GT3 RS с пакетом Weissach. Октябрь 2022 года.</p>
-  <button class="action" id="playLap"><svg><use href="#next"/></svg><span>Повторить круг</span></button>
+  <button class="action" id="playLap" aria-label="Повторить круг"><svg><use href="#next"/></svg><span>Повторить круг</span></button>
   </div><div class="route"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 530" role="img" aria-labelledby="nordschleife-title">
   <title id="nordschleife-title">Nürburgring Nordschleife · 20.8 km</title>
   <!-- Adapted track outline, extracted and closed from https://github.com/JJYing/Nurburgring-Map/blob/master/index.php

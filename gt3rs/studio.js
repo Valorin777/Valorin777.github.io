@@ -406,7 +406,7 @@ function camera(q,raw){
   title.style.visibility=q>.85?'hidden':'visible';
   environment.style.opacity=1-smooth(.3,1.6,q);
   $('#mist').style.opacity=.74*(1-smooth(0,1.45,q));
-  const inside=closeTo(5,q,.75),run=closeTo(6,q,.8);
+  const inside=smooth(4.29,4.96,q)*(1-smooth(5.47,5.98,q)),run=smooth(5.05,5.94,q)*(1-smooth(6.09,6.92,q));
   interior.style.opacity=inside;
   race.style.opacity=run;
   if(!still){
@@ -459,7 +459,7 @@ function draw(now){
     }catch(err){console.error(err);fallback()}
   }
   if(air>0&&(update||!still&&now-lastAir>15)){
-    const width=viewer?4.6*W/Math.max(W/H<=1?4.95:6.28,4.25*W/H):tunnel.offsetWidth;
+    const width=viewer?4.6*W/Math.max(W/H<=1?5.28:6.28,4.25*W/H):tunnel.offsetWidth;
     const rect={x:(W-width)*.5,y:(W/H<=1?.56:.54)*H-width/6,width,height:width/3};
     wind.draw(now/1000,rect,+slider.value,drag,still);lastAir=now;
   }
@@ -491,11 +491,16 @@ if(!still&&wanted<.1){
     .fromTo('#showroom',{opacity:0},{opacity:1,duration:.84,ease:'power3.out'},.05)
     .fromTo('.heroFoot > *, .heroControls > *,header > :not(.progress)',{opacity:0},{opacity:1,duration:.66,stagger:.045,ease:'power2.out',clearProps:'opacity'},.4);
 }
-import('./car.js?v=3').then(m=>m.showroom(canvas)).then(v=>{
+import('./car.js?v=4').then(m=>m.showroom(canvas)).then(v=>{
   viewer=v;ready=true;dirty=true;
-  root.classList.add('live3d');
+  if(!still&&page===0){
+    gsap.fromTo(canvas,{opacity:0},{opacity:1,duration:.42,ease:'sine.inOut',onComplete:()=>{
+      if(viewer)root.classList.add('live3d');canvas.style.removeProperty('opacity');
+    }});
+    gsap.to('.carPose.active,.ground',{opacity:0,duration:.42,ease:'sine.inOut',clearProps:'opacity'});
+  }else root.classList.add('live3d');
   if(!still&&page===0&&!slide&&orbit.a===55&&!swipe){
-    orbit.a=48;orbitTo(55);
+    orbit.a=51;orbitTo(55);
   }
 }).catch(e=>{console.error(e);fallback()});
 })();
