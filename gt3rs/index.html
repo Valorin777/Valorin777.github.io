@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#070809">
+  <title>911 GT3 RS — в деталях</title>
+  <meta name="description" content="Интерактивная студия Porsche 911 GT3 RS. Изучите аэродинамику, раскрутите оппозитную шестёрку и проверьте свою реакцию на старте.">
+  <meta property="og:image" content="https://valorin777.github.io/gt3rs/media/pass-1280.webp">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="gsap.min.js"></script>
+  <script defer src="motor.js"></script>
+  <script defer src="wind.js"></script>
+  <script defer src="atmosphere.js"></script>
+  <script defer src="studio.js"></script>
+</head>
+<body>
+  <svg aria-hidden="true" class="lib" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <symbol id="porsche" viewBox="0 0 760 52">
+        <g fill="currentColor" fill-rule="evenodd">
+          <path d="M0 52V0H88Q100 0 100 12V24Q100 36 88 36H17V52ZM17 12V24H81Q83 24 83 21V15Q83 12 81 12Z"/>
+          <path d="M123 0H198Q211 0 211 13V39Q211 52 198 52H123Q110 52 110 39V13Q110 0 123 0ZM130 12Q127 12 127 15V37Q127 40 130 40H191Q194 40 194 37V15Q194 12 191 12Z"/>
+          <path d="M221 52V0H309Q321 0 321 12V23Q321 32 311 33Q321 34 321 42V52H304V41Q304 37 300 37H238V52ZM238 12V25H302Q304 25 304 22V15Q304 12 302 12Z"/>
+          <path d="M331 52V40H411Q414 40 414 37V34Q414 31 411 31H343Q331 31 331 20V12Q331 0 343 0H430V12H351Q348 12 348 15V17Q348 20 351 20H419Q431 20 431 32V40Q431 52 419 52Z"/>
+          <path d="M540 0V12H461Q458 12 458 15V37Q458 40 461 40H540V52H454Q441 52 441 39V13Q441 0 454 0Z"/>
+          <path d="M550 0H567V20H632V0H649V52H632V32H567V52H550Z"/>
+          <path d="M660 0H760V12H677V20H758V32H677V40H760V52H660Z"/>
+        </g>
+      </symbol>
+      <symbol id="next" viewBox="0 0 32 32"><path d="M4 16h23m-9-9 9 9-9 9" fill="none" stroke="currentColor" stroke-width="1.45"/></symbol>
+      <symbol id="plus" viewBox="0 0 24 24"><path d="M3 12h18M12 3v18" stroke="currentColor" stroke-width="1.5" fill="none"/></symbol>
+      <symbol id="expand" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M9 20H4v-5m11 5h5v-5" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+      <symbol id="collapse" viewBox="0 0 24 24"><path d="M4 9h5V4m11 5h-5V4M4 15h5v5m11-5h-5v5" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+    </defs>
+  </svg>
+  <header>
+    <button class="menuToggle textButton" aria-haspopup="dialog" aria-controls="menu"><span class="burger"><i></i><i></i></span><span class="hh">Меню</span></button>
+    <a class="wordmark" href="#studio" aria-label="Porsche — в начало"><svg viewBox="0 0 760 52"><use href="#porsche"/></svg></a>
+    <div class="tools">
+      <button class="sound textButton" aria-label="Звук двигателя" aria-pressed="false"><span class="bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="hh">Звук <span class="toggleText">выкл.</span></span></button>
+      <button id="fullscreen" aria-label="На весь экран"><svg><use href="#expand"/></svg></button>
+    </div>
+    <div class="progress"></div>
+  </header>
+  <main>
+    <section id="studio" aria-label="Фотостудия">
+      <div class="scene">
+        <div class="environment"><img class="floor" alt="" src="media/floor-1920.webp" fetchpriority="high"><div class="rim"></div></div>
+        <canvas id="mist" aria-hidden="true"></canvas>
+        <h1 class="title" aria-label="911 GT3 RS">
+          <svg class="type" viewBox="0 0 1320 200" preserveAspectRatio="none" aria-hidden="true">
+            <defs>
+              <linearGradient id="titanium" x1="0" x2="0" y1="0" y2="1">
+                <stop offset="0" stop-color="#fff"/><stop offset=".27" stop-color="#e4e6e8"/><stop offset=".64" stop-color="#999da1"/><stop offset="1" stop-color="#515459"/>
+              </linearGradient>
+              <g id="numerals">
+                <path fill-rule="evenodd" d="M0 200V157H99Q118 157 118 139V128H52Q0 128 0 79V51Q0 0 53 0H118Q171 0 171 51V146Q171 200 118 200ZM118 86V58Q118 42 100 42H70Q53 42 53 58V70Q53 86 70 86Z"/>
+                <path d="M185 29L228 0H274V200H220V61L185 82Z"/>
+                <path d="M288 29L331 0H377V200H323V61L288 82Z"/>
+              </g>
+              <g id="letters">
+                <path d="M171 0V46H80Q54 46 54 72V127Q54 154 80 154H124V123H84V83H176V200H67Q0 200 0 134V67Q0 0 67 0Z"/>
+                <path d="M184 0H351V47H295V200H240V47H184Z"/>
+                <path d="M364 0H470Q526 0 526 50V62Q526 87 504 96Q530 105 530 135V148Q530 200 474 200H361V155H460Q477 155 477 140V134Q477 119 460 119H390V78H458Q473 78 473 64V59Q473 45 457 45H364Z"/>
+                <path fill-rule="evenodd" d="M581 0H696Q752 0 752 51V79Q752 117 719 126L765 200H703L665 133H635V200H581ZM635 45V90H681Q698 90 698 74V61Q698 45 681 45Z"/>
+                <path d="M774 200V154H876Q892 154 892 140V136Q892 124 877 122L822 116Q773 110 773 65V51Q773 0 827 0H938V46H842Q826 46 826 60V62Q826 74 841 76L894 82Q945 88 945 132V149Q945 200 891 200Z" transform="translate(-1 0)"/>
+              </g>
+            </defs>
+            <g class="badge" fill="url(#titanium)" transform="translate(43,0) skewX(-12) scale(.93,1)">
+              <use href="#numerals"/><use href="#letters" x="427"/>
+            </g>
+          </svg>
+          <svg class="portraitType" viewBox="0 0 985 650" aria-hidden="true">
+            <g fill="url(#titanium)"><use href="#numerals" transform="translate(114 0) skewX(-12) scale(2.29 2.13)"/><use href="#letters" transform="translate(43 450) skewX(-12) scale(.996 1)"/></g>
+          </svg>
+        </h1>
+        <div id="showroom">
+          <div class="ground"></div>
+          <div class="carPose active" data-model="rs">
+            <img src="media/rs-1920.webp" srcset="media/rs-1100.webp 1100w, media/rs-1920.webp 1920w, media/rs-3840.webp 3840w" sizes="(max-width: 760px) 100vw, 75vw" fetchpriority="high" alt="Белый Porsche 911 GT3 RS. Вид спереди в три четверти" draggable="false">
+            <div class="lights"><i></i><i></i></div>
+          </div>
+          <div class="carPose" data-model="profile"></div>
+          <div class="carPose" data-model="rear"></div>
+          <div class="carPose" data-model="front"><div class="lights"><i></i><i></i></div></div>
+        </div>
+        <div class="streaks"></div>
+        <div class="heroControls">
+          <button class="prev round magnet" aria-label="Предыдущий ракурс"><svg><use href="#next"/></svg></button>
+          <button class="next round magnet" aria-label="Следующий ракурс"><svg><use href="#next"/></svg></button>
+        </div>
+        <div class="heroFoot foot">
+          <button class="dataLink" aria-haspopup="dialog" aria-controls="specs" aria-label="Все характеристики Porsche 911 GT3 RS">
+            <span><b>525</b> л.с.<small>Мощность</small></span>
+            <span><b>3,2</b> с<small>0–100 км/ч</small></span>
+            <span><b>296</b> км/ч<small>Макс. скорость</small></span>
+            <span class="plus"><svg><use href="#plus"/></svg></span>
+          </button>
+          <a class="down" href="#aero" aria-label="Перейти к аэродинамике"><i></i></a>
+          <div class="slideNav">
+            <span class="current" aria-live="polite">01</span>
+            <div class="ticks" role="group" aria-label="Выбор ракурса">
+              <button aria-label="Три четверти спереди" aria-current="true"></button><button aria-label="Профиль"></button><button aria-label="Три четверти сзади"></button><button aria-label="Вид спереди"></button>
+            </div><span>04</span>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section id="aero" aria-label="Аэродинамика">
+      <div class="scene">
+        <div class="windLight"></div>
+        <canvas id="wind" aria-hidden="true"></canvas>
+        <div class="tunnel">
+          <img alt="Профиль 911 GT3 RS в воздушном потоке" src="media/profile-1920.webp" srcset="media/profile-1100.webp 1100w, media/profile-1920.webp 1920w, media/profile-3840.webp 3840w" sizes="(max-width: 760px) 100vw, 72vw" draggable="false">
+          <i class="spin frontSpin"></i><i class="spin rearSpin"></i>
+        </div>
+        <div class="aeroHead">
+          <div><h2>Аэродинамика</h2><p id="aeroText">На высокой скорости антикрыло и передний сплиттер прижимают 911 к трассе.</p></div>
+          <div class="force"><strong><span>409</span> <em>кг</em></strong><span>Прижимная сила</span></div>
+        </div>
+        <div class="windTools foot">
+          <div class="speedControl">
+            <label for="velocity"><output for="velocity">200</output> км/ч</label>
+            <input id="velocity" type="range" min="100" max="285" value="200" aria-label="Скорость потока в километрах в час">
+          </div>
+          <a class="down" href="#engine" aria-label="Перейти к двигателю"><i></i></a>
+          <button id="drs" aria-pressed="false" aria-label="Система снижения сопротивления DRS">DRS <span><i></i></span></button>
+        </div>
+      </div>
+    </section>
+    <section id="engine" aria-label="Двигатель">
+      <div class="scene">
+        <div class="interior photo"><img src="media/wheel-1280.webp" srcset="media/wheel-1280.webp 1280w, media/wheel-2400.webp 2400w" sizes="100vw" loading="lazy" alt="Карбоновый руль Porsche"></div>
+        <div class="dash">
+          <h2>Оппозитная шестёрка</h2>
+          <div class="dial">
+            <svg id="tach" viewBox="0 0 500 450" aria-hidden="true"></svg>
+            <div class="readout"><strong>0</strong><small>об/мин</small></div>
+            <button id="press" class="hold" aria-label="Удерживайте, чтобы поднять обороты"><svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="38" pathLength="1"/><path d="M40 23V39M31 28A15 15 0 1 0 49 28"/></svg></button>
+            <div id="hint">Удерживайте, чтобы дать газ</div>
+          </div>
+        </div>
+        <div class="foot engineFoot">
+          <p>4,0 л <span>·</span> 525 л.с. <span>·</span> 9 000 об/мин</p>
+          <a class="down" href="#track" aria-label="Перейти на старт"><i></i></a>
+          <button class="specLink textButton">Характеристики <svg><use href="#plus"/></svg></button>
+        </div>
+      </div>
+    </section>
+    <section id="track" aria-label="Старт с места">
+      <div class="scene">
+        <div class="racing photo"><img src="media/pass-1280.webp" srcset="media/pass-1280.webp 1280w, media/pass-2400.webp 2400w" sizes="100vw" loading="lazy" alt="Белый 911 GT3 RS в повороте на трассе"></div>
+        <div id="rush"></div>
+        <div class="start">
+          <h2>Launch Control</h2>
+          <div class="tree" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+          <p id="reaction" role="status">Жми на газ, когда погаснут все пять огней.</p>
+          <button class="launch">На старт<svg><use href="#next"/></svg></button>
+        </div>
+        <div class="foot trackFoot">
+          <span>911 GT3 RS <small>Независимый концепт</small></span>
+          <a href="#studio" class="toTop textButton">В начало <svg><use href="#next"/></svg></a>
+        </div>
+      </div>
+    </section>
+  </main>
+  <dialog id="menu" aria-label="Навигация">
+    <div class="panel">
+      <button class="close round" aria-label="Закрыть меню"><svg><use href="#plus"/></svg></button>
+      <nav>
+        <a href="#studio"><small>01</small>Студия</a>
+        <a href="#aero"><small>02</small>Аэродинамика</a>
+        <a href="#engine"><small>03</small>Двигатель</a>
+        <a href="#track"><small>04</small>Старт</a>
+        <button class="specLink textButton">Характеристики <svg><use href="#plus"/></svg></button>
+      </nav>
+      <div class="preview"><img src="media/rs-1100.webp" alt=""></div>
+    </div>
+  </dialog>
+  <dialog id="specs" aria-label="Характеристики">
+    <div class="panel">
+      <button class="close round" aria-label="Закрыть характеристики"><svg><use href="#plus"/></svg></button>
+      <div class="specArt"><img src="media/front-1920.webp" loading="lazy" alt="Porsche 911 GT3 RS, вид спереди"></div>
+      <article>
+        <h2>911 GT3 RS</h2><p>Поколение 992 · Пакет Weissach</p>
+        <dl>
+          <div><dt>Двигатель</dt><dd>6 цилиндров, 3 996 см³</dd></div>
+          <div><dt>Мощность</dt><dd>525 л.с. при 8 500 об/мин</dd></div>
+          <div><dt>Крутящий момент</dt><dd>465 Н·м при 6 300 об/мин</dd></div>
+          <div><dt>Коробка передач</dt><dd>7-ступенчатая PDK</dd></div>
+          <div><dt>Привод</dt><dd>Задний</dd></div>
+          <div><dt>0–100 км/ч</dt><dd>3,2 с</dd></div>
+          <div><dt>0–200 км/ч</dt><dd>10,6 с</dd></div>
+          <div><dt>Макс. скорость</dt><dd>296 км/ч</dd></div>
+          <div><dt>Северная петля, 20,8 км</dt><dd>6:49,328</dd></div>
+        </dl>
+        <p class="note">Заводские данные <a target="_blank" rel="noopener" href="https://newsroom.porsche.com/de/2022/produkte/porsche-911-gt3-rs-weltpremiere-29178.html">Porsche</a>. Визуализация воздушного потока и звук двигателя смоделированы. Промежуточные значения прижимной силы расчётные.</p>
+      </article>
+    </div>
+  </dialog>
+  <noscript>Для смены ракурсов, анимации и звука включите JavaScript.</noscript>
+</body>
+</html>
