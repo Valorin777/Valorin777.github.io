@@ -429,7 +429,7 @@ function reveal(){
     .from('#showroom',{opacity:0,duration:.74,ease:'power3.out'},.08)
     .from('.carPose.active img:first-child',{x:'7vw',scale:1.14,duration:1.65,ease:'power4.out',clearProps:'transform'},.04)
     .fromTo('.carPose.active .lights',{opacity:0},{opacity:1,duration:.18},.68)
-    .from('.heroFoot > *, .heroControls > *,header > :not(.progress)',{opacity:0,duration:.66,stagger:.045,ease:'power2.out'},.42);
+    .fromTo('.heroFoot > *, .heroControls > *,header > :not(.progress)',{opacity:0},{opacity:1,duration:.66,stagger:.045,ease:'power2.out',clearProps:'opacity'},.42);
 }
 addEventListener('scroll',()=>dirty=true,{passive:true});
 addEventListener('resize',measure);

@@ -6,7 +6,7 @@ body,h1,h2,p,dd,dl{margin:0}
 ::selection{background:#eee;color:#111}
 body{overflow-x:clip}
 button,a,input{font:inherit;color:inherit;outline-offset:6px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-button,a{background:none;border:0;cursor:pointer;text-decoration:none;padding:0;transition:color .4s,background .4s,opacity .4s;user-select:none;-webkit-user-select:none}
+button,a{background:none;border:0;cursor:pointer;text-decoration:none;padding:0;transition:color .4s,background .4s;user-select:none;-webkit-user-select:none}
 button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid white;outline-offset:5px}
 img,svg,canvas{display:block;user-select:none;-webkit-user-select:none}
 img{pointer-events:none;width:100%;height:auto}
@@ -361,3 +361,13 @@ html.immersive section:not(.currentScene) .scene *{pointer-events:none!important
 @supports(height:100dvh){:root{--height:100dvh}}
 html.immersive{scroll-snap-type:y mandatory}
 html.immersive .scene{bottom:auto}
+
+@media(max-aspect-ratio:1/1){
+  .title{bottom:51%}
+}
+@media(max-width:700px) and (orientation:portrait){
+  .title{width:min(86vw,47svh);bottom:51%}
+}
+@media(max-height:700px) and (orientation:portrait){
+  .title{bottom:54%}
+}

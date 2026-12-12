@@ -8,16 +8,31 @@
   <meta name="description" content="Интерактивная студия Porsche 911 GT3 RS. Изучите аэродинамику, раскрутите оппозитную шестёрку и проверьте свою реакцию на старте.">
   <meta property="og:image" content="https://valorin777.github.io/gt3rs/media/pass-1280.webp">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=2">
   <script defer src="gsap.min.js"></script>
   <script defer src="motor.js"></script>
   <script defer src="wind.js"></script>
   <script defer src="atmosphere.js"></script>
-  <script defer src="studio.js"></script>
+  <script defer src="studio.js?v=2"></script>
 </head>
 <body>
   <svg aria-hidden="true" class="lib" xmlns="http://www.w3.org/2000/svg">
     <defs>
+              <linearGradient id="titanium" x1="0" x2="0" y1="0" y2="1">
+                <stop offset="0" stop-color="#fff"/><stop offset=".27" stop-color="#e4e6e8"/><stop offset=".64" stop-color="#999da1"/><stop offset="1" stop-color="#515459"/>
+              </linearGradient>
+              <g id="numerals">
+                <path fill-rule="evenodd" d="M0 200V157H99Q118 157 118 139V128H52Q0 128 0 79V51Q0 0 53 0H118Q171 0 171 51V146Q171 200 118 200ZM118 86V58Q118 42 100 42H70Q53 42 53 58V70Q53 86 70 86Z"/>
+                <path d="M185 29L228 0H274V200H220V61L185 82Z"/>
+                <path d="M288 29L331 0H377V200H323V61L288 82Z"/>
+              </g>
+              <g id="letters">
+                <path d="M171 0V46H80Q54 46 54 72V127Q54 154 80 154H124V123H84V83H176V200H67Q0 200 0 134V67Q0 0 67 0Z"/>
+                <path d="M184 0H351V47H295V200H240V47H184Z"/>
+                <path d="M364 0H470Q526 0 526 50V62Q526 87 504 96Q530 105 530 135V148Q530 200 474 200H361V155H460Q477 155 477 140V134Q477 119 460 119H390V78H458Q473 78 473 64V59Q473 45 457 45H364Z"/>
+                <path fill-rule="evenodd" d="M581 0H696Q752 0 752 51V79Q752 117 719 126L765 200H703L665 133H635V200H581ZM635 45V90H681Q698 90 698 74V61Q698 45 681 45Z"/>
+                <path d="M774 200V154H876Q892 154 892 140V136Q892 124 877 122L822 116Q773 110 773 65V51Q773 0 827 0H938V46H842Q826 46 826 60V62Q826 74 841 76L894 82Q945 88 945 132V149Q945 200 891 200Z" transform="translate(-1 0)"/>
+              </g>
       <symbol id="porsche" viewBox="0 0 760 52">
         <g fill="currentColor" fill-rule="evenodd">
           <path d="M0 52V0H88Q100 0 100 12V24Q100 36 88 36H17V52ZM17 12V24H81Q83 24 83 21V15Q83 12 81 12Z"/>
@@ -51,23 +66,6 @@
         <canvas id="mist" aria-hidden="true"></canvas>
         <h1 class="title" aria-label="911 GT3 RS">
           <svg class="type" viewBox="0 0 1320 200" preserveAspectRatio="none" aria-hidden="true">
-            <defs>
-              <linearGradient id="titanium" x1="0" x2="0" y1="0" y2="1">
-                <stop offset="0" stop-color="#fff"/><stop offset=".27" stop-color="#e4e6e8"/><stop offset=".64" stop-color="#999da1"/><stop offset="1" stop-color="#515459"/>
-              </linearGradient>
-              <g id="numerals">
-                <path fill-rule="evenodd" d="M0 200V157H99Q118 157 118 139V128H52Q0 128 0 79V51Q0 0 53 0H118Q171 0 171 51V146Q171 200 118 200ZM118 86V58Q118 42 100 42H70Q53 42 53 58V70Q53 86 70 86Z"/>
-                <path d="M185 29L228 0H274V200H220V61L185 82Z"/>
-                <path d="M288 29L331 0H377V200H323V61L288 82Z"/>
-              </g>
-              <g id="letters">
-                <path d="M171 0V46H80Q54 46 54 72V127Q54 154 80 154H124V123H84V83H176V200H67Q0 200 0 134V67Q0 0 67 0Z"/>
-                <path d="M184 0H351V47H295V200H240V47H184Z"/>
-                <path d="M364 0H470Q526 0 526 50V62Q526 87 504 96Q530 105 530 135V148Q530 200 474 200H361V155H460Q477 155 477 140V134Q477 119 460 119H390V78H458Q473 78 473 64V59Q473 45 457 45H364Z"/>
-                <path fill-rule="evenodd" d="M581 0H696Q752 0 752 51V79Q752 117 719 126L765 200H703L665 133H635V200H581ZM635 45V90H681Q698 90 698 74V61Q698 45 681 45Z"/>
-                <path d="M774 200V154H876Q892 154 892 140V136Q892 124 877 122L822 116Q773 110 773 65V51Q773 0 827 0H938V46H842Q826 46 826 60V62Q826 74 841 76L894 82Q945 88 945 132V149Q945 200 891 200Z" transform="translate(-1 0)"/>
-              </g>
-            </defs>
             <g class="badge" fill="url(#titanium)" transform="translate(43,0) skewX(-12) scale(.93,1)">
               <use href="#numerals"/><use href="#letters" x="427"/>
             </g>
