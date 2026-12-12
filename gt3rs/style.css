@@ -374,7 +374,7 @@ html.immersive .scene{bottom:auto}
 /* One persistent camera track. The HTML chapters only contain interactive instruments. */
 #world{position:fixed;inset:0;pointer-events:none;overflow:hidden;background:#07080a;isolation:isolate}
 #world .interior,#world .racing,#wind,.windLight,.focusShade{opacity:0}
-#body3d{position:absolute;inset:0;width:100%;height:100%;opacity:0;filter:grayscale(1)}
+#body3d{position:absolute;inset:0;width:100%;height:100%;opacity:0}
 #world .focusShade{position:absolute;inset:0;background:linear-gradient(90deg,#050708f5,#070809a6 28%,transparent 57%);pointer-events:none}
 #world .title{transition:filter .4s}
 #world .environment,#mist,.title{will-change:transform,opacity}

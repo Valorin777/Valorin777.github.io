@@ -7,6 +7,7 @@ https://sketchfab.com/3d-models/porsche-gt3-rs-e738eae819c34d19a31dd066c45e0f3d
 Creative Commons Attribution 4.0 — https://creativecommons.org/licenses/by/4.0/
 Optimized, separated and compressed for https://github.com/parthgu/garage
 Further changes in this experience: new materials, studio lighting, animated camera,
+revised suspension stance, wheels, shader finishes, custom ambient occlusion,
 wheel and panel motion, simplified illustration of the active rear wing.
 The studio poster and photographic backdrops are AI illustrations.
 
