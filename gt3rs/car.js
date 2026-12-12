@@ -1,4 +1,4 @@
-import {studioLight,crest,axleY,dressPart,finishes} from './finish.js?v=5';
+import {studioLight,crest,axleY,dressPart,finishes} from './finish.js?v=6';
 import * as T from './three.module.min.js';
 import {MeshoptDecoder} from './meshopt_decoder.module.js';
 
@@ -121,6 +121,60 @@ function mapFinish(g,node,rotor){
   g.setAttribute('uv',new T.BufferAttribute(coords,2));
 }
 
+// A turned centre-lock bell closes the hollow centre in the source rotor.
+// Both the mating lip and the recessed socket are visible with a wheel off.
+function hubParts(){
+  const profile=[
+    [.118,.007],[.118,.019],[.114,.024],[.105,.024],[.101,.022],
+    [.099,.022],[.093,.040],[.087,.045],[.075,.045],[.074,.042],
+    [.064,.042],[.063,.045],[.051,.045],[.049,.051],[.038,.052],
+    [.035,.055],[.035,.090],[.033,.093],[.025,.093],[.022,.090],
+    [.022,.030],[0,.030]
+  ];
+  const bell=new T.LatheGeometry(profile.map(([r,y])=>new T.Vector2(r,y)),64);
+  const c=document.createElement('canvas');c.width=1024;c.height=256;
+  const x=c.getContext('2d');x.fillStyle='#484a4e';x.fillRect(0,0,1024,256);
+  x.fillStyle='#96999f';x.fillRect(0,64,1024,110);x.fillRect(0,185,1024,46);
+  x.fillStyle='#090a0b';x.fillRect(0,0,1024,26);
+  for(let i=0;i<12;i++){
+    const u=(i+.5)*1024/12;
+    x.fillStyle='#151515';x.beginPath();x.ellipse(u,216,12,8,0,0,Math.PI*2);x.fill();
+    x.fillStyle='#c9cace';x.beginPath();x.ellipse(u,215,8,5,0,0,Math.PI*2);x.fill();
+    x.fillStyle='#444';x.beginPath();x.ellipse(u,215,4,3,0,0,Math.PI*2);x.fill();
+  }
+  for(let i=0;i<5;i++){
+    const u=(i+.5)*1024/5;
+    x.fillStyle='#1f2021';x.beginPath();x.ellipse(u,132,22,10,0,0,Math.PI*2);x.fill();
+  }
+  const map=new T.CanvasTexture(c);map.colorSpace=T.SRGBColorSpace;
+  const alloy=new T.MeshStandardMaterial({map,metalness:.71,roughness:.37,emissive:0x656565,emissiveMap:map,side:T.DoubleSide});
+  const label=document.createElement('canvas');label.width=label.height=256;
+  const ctx=label.getContext('2d');
+  ctx.fillStyle='#141518';ctx.fillRect(0,0,256,256);
+  ctx.strokeStyle='#7d8184';ctx.lineWidth=7;ctx.beginPath();ctx.arc(128,128,121,0,Math.PI*2);ctx.stroke();
+  ctx.fillStyle='#d3d5d8';ctx.textAlign='center';ctx.font='italic 900 117px Arial';ctx.fillText('RS',124,169);
+  const tag=new T.CanvasTexture(label);tag.colorSpace=T.SRGBColorSpace;
+  const cap=new T.CircleGeometry(.0228,40);
+  const capMaterial=new T.MeshStandardMaterial({map:tag,metalness:.5,roughness:.36,emissive:0x525252,emissiveMap:tag});
+  return {bell,alloy,cap,capMaterial};
+}
+
+function plateTag(){
+  const c=document.createElement('canvas');c.width=1024;c.height=220;
+  const x=c.getContext('2d');
+  x.fillStyle='#0c0d0f';x.fillRect(0,0,1024,220);x.strokeStyle='#4a4b4d';x.lineWidth=5;x.strokeRect(6,6,1012,208);
+  x.fillStyle='#ddd';x.font='italic 700 133px Arial';x.textAlign='center';x.fillText('911 GT3 RS',512,158,830);
+  for(const u of [42,982]){
+    x.fillStyle='#737578';x.beginPath();x.arc(u,110,7,0,Math.PI*2);x.fill();
+  }
+  const map=new T.CanvasTexture(c);map.colorSpace=T.SRGBColorSpace;map.anisotropy=4;
+  const plate=new T.Mesh(new T.PlaneGeometry(.505,.108),new T.MeshStandardMaterial({map,metalness:.12,roughness:.53,emissive:0x979797,emissiveMap:map}));
+  plate.position.set(0,.468,-2.324);
+  plate.rotation.y=Math.PI;plate.rotateX(-.18);
+  return plate;
+}
+
+
 export async function showroom(canvas) {
   const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:true,powerPreference:'high-performance'});
   renderer.setClearColor(0,0);renderer.outputColorSpace=T.SRGBColorSpace;
@@ -148,6 +202,7 @@ export async function showroom(canvas) {
   const badge=surface('paint'),disc=surface('disc');
   badge.map=makeFinish(false);
   disc.map=makeFinish(true);disc.color.setHex(0xb2b4b6);disc.metalness=.59;
+  const hardware=hubParts();
   let activeFlap;
   const flare=gradientTex([[0,1],[.08,.64],[.25,.18],[.65,.026],[1,0]]);
   const contact=gradientTex([[0,1],[.37,.96],[.58,.65],[.80,.14],[1,0]]);
@@ -174,9 +229,23 @@ export async function showroom(canvas) {
     const group=new T.Group(),mesh=new T.Mesh(geometry,m);base.add(group);group.add(mesh);
     const side=Math.sign(node.translation[0]),rear=node.translation[2]<0;
     let offset=[0,0,0],pivot,angle=0;
+    if(name==='bumper_rear'&&kind==='trim')group.add(plateTag());
+    if(kind==='disc'){
+      const bell=new T.Mesh(hardware.bell,hardware.alloy);
+      bell.position.set(side*(rear?.77:.788),axleY(rear),rear?-1.289:1.1665);
+      bell.rotation.z=-side*Math.PI/2;
+      if(rear)bell.scale.y=1.1;
+      group.add(bell);
+    }
     if(name.startsWith('wheel_')){
       pivot=[side*(rear?.77:.788),axleY(rear),rear?-1.289:1.1665];wheels.push(group);
       offset=[side*.92,.17,0];
+      if(kind==='rim'){
+        const cap=new T.Mesh(hardware.cap,hardware.capMaterial);
+        cap.rotation.y=side*Math.PI/2;
+        cap.position.x=side*((rear?.971:.846)*.148);
+        group.add(cap);
+      }
       if(kind==='tire'){
         footprint.push(shadow(pivot[0],pivot[2],.72,1.17,.92),shadow(pivot[0],pivot[2],.49,.42,1));
       }
@@ -204,9 +273,13 @@ export async function showroom(canvas) {
     if(pivot){group.position.set(...pivot);mesh.position.copy(group.position).negate()}
     if(offset.some(Boolean))moves.push({group,name,angle,offset:V(...offset),start:group.position.clone(),wheel:name.startsWith('wheel')});
     if(name.startsWith('headlight')&&kind==='light_emissive_front'){
-      for(const size of [[.32,.32,.16],[.88,.047,.09]]){
+      for(const [x,y,z,w,h,alpha] of [
+        [.698,.68,1.598,.34,.34,.12],[.698,.68,1.598,.72,.036,.10],
+        [.641,.712,1.577,.108,.092,.68],[.755,.712,1.577,.108,.092,.68],
+        [.641,.647,1.575,.108,.092,.68],[.755,.647,1.575,.108,.092,.68]
+      ]){
         const spot=new T.Sprite(new T.SpriteMaterial({map:flare,color:0xe0ecff,blending:T.AdditiveBlending,transparent:true,depthWrite:false,depthTest:false}));
-        spot.position.set(side*.698,.68,1.599);spot.scale.set(size[0],size[1],1);spot.userData.alpha=size[2];group.add(spot);spots.push(spot);
+        spot.position.set(side*x,y,z);spot.scale.set(w,h,1);spot.userData.alpha=alpha;spot.userData.side=side;group.add(spot);spots.push(spot);
       }
     }
   }
@@ -265,8 +338,8 @@ export async function showroom(canvas) {
     sun.position.x=1.7+px*.47;edge.intensity=1.12+energy*.25;
     open.value=clamp(Math.max(stretch,brake)*2.1);
     footprint.forEach((s,i)=>s.material.opacity=(i%2?1:.92)*(1-open.value));
-    const visibility=clamp((cs(az)-.02)*1.8);
-    spots.forEach(spot=>{spot.material.opacity=spot.userData.alpha*visibility*(.9+energy*.5)});
+    const visibility=clamp((cs(az)-.15)*2.1)*clamp((24-el)*.1);
+    spots.forEach(spot=>{spot.material.opacity=spot.userData.alpha*visibility*clamp((cs(az)+spot.userData.side*eye(az)*.52)*1.6)*(.9+energy*.5)});
     if(rolling)spin=(spin-dt*room*velocity*.155)%(Math.PI*2);
     for(const wheel of wheels)wheel.rotation.x=spin;
     for(const m of moves){

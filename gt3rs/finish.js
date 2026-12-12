@@ -105,7 +105,23 @@ export const axleY=rear=>rear?.338:.3225;
 export function dressPart(name,kind,g,node,material){
   const p=g.attributes.position;
   const rear=node.translation[2]<0,side=Math.sign(node.translation[0]);
-  if(kind==='tire')dressTire(g,node,material);
+  if(kind==='tire'){
+    dressTire(g,node,material);
+    // Round the shoulder blocks and keep the longitudinal rain channels.
+    const n=g.attributes.normal;
+    for(let i=0;i<p.count;i++){
+      const lateral=p.getX(i)-side*.77,u=Math.abs(lateral);
+      if(u<.034||u>.147)continue;
+      const y=p.getY(i)-.304,z=p.getZ(i)-axleZ(rear),r=Math.hypot(y,z);
+      const envelope=u<.091?.384-.008*(u-.034)/.057:u<.132?.376-.006*(u-.091)/.041:.37-.010*(u-.132)/.015;
+      const k=(.22*r+.78*envelope)/r;
+      p.setXYZ(i,p.getX(i),y*k+.304,z*k+axleZ(rear));
+      const slope=Math.sign(lateral)*(u>.132?.73:u>.09?.38:.145);
+      const nx=n.getX(i)*.27+.73*slope,ny=n.getY(i)*.27+.73*y/r,nz=n.getZ(i)*.27+.73*z/r;
+      const len=Math.hypot(nx,ny,nz);
+      n.setXYZ(i,nx/len,ny/len,nz/len);
+    }
+  }
   const wheel=name.startsWith('wheel_'),brake=name.startsWith('brake_');
   if(wheel||brake){
     const newR=rear?.368:.3525,rimScale=rear?.865:.823,z0=axleZ(rear);
@@ -118,8 +134,8 @@ export function dressPart(name,kind,g,node,material){
         scale=(Math.min(r,.322)*rimScale+(newR-.322*rimScale)*t)/Math.max(r,.001);
       }
       if(uvs){
-        uvs[i*2]=.5+side*y/.29;
-        uvs[i*2+1]=.5+(z+.186-y*y*1.56)/.141;
+        uvs[i*2]=.5+side*y/.25;
+        uvs[i*2+1]=.5+(z+.191)/.136;
       }
       const xx=side*(rear?.77:.788)+(x-.77*side)*(rear?.971:.846);
       p.setXYZ(i,xx,axleY(rear)+y*scale,z0+z*scale);
@@ -141,11 +157,11 @@ export function dressPart(name,kind,g,node,material){
 export function finishes(emblem,open){
   const fabric=weave(),ink=caliperPrint();
   const definitions={
-    paint:[0xe2e3e3,.12,.28],carbon:[0x34363a,.56,.39],chrome:[0x888b8e,.91,.205],
+    paint:[0xe2e3e3,.12,.28],carbon:[0x303237,.48,.42],chrome:[0x888b8e,.91,.205],
     trim:[0x181a1d,.16,.46],interior:[0x151617,.06,.73],
     caliper:[0xffffff,.48,.36],disc:[0xa0a1a1,.64,.45],
     rim:[0x44464a,.78,.28],tire:[0x1c1e20,.01,.74],
-    glass:[0x11161a,.17,.104],light_reflector:[0x909395,.95,.18],
+    glass:[0x11161a,.12,.143],light_reflector:[0x909395,.95,.18],
     light_housing:[0x191b1d,.68,.26],light_glass:[0x15191d,.06,.085],
     keep_badge:[0xfdfdfd,.46,.25],keep_lettering:[0xaaaaaa,.68,.26],
     light_emissive_rear:[0x43464a,.45,.25],light_emissive_front:[0x686b6e,.7,.13]
@@ -159,7 +175,7 @@ export function finishes(emblem,open){
     if(kind==='keep_badge'&&emblem)opts.map=emblem;
     if(kind==='caliper')opts.map=ink;
     const layered=kind==='paint'||kind==='carbon';
-    const m=layered?new T.MeshPhysicalMaterial({...opts,clearcoat:1,clearcoatRoughness:kind==='paint'?.095:.145}):new T.MeshStandardMaterial(opts);
+    const m=layered?new T.MeshPhysicalMaterial({...opts,clearcoat:1,clearcoatRoughness:kind==='paint'?.095:.184}):new T.MeshStandardMaterial(opts);
     m.dithering=true;
     const light=kind.startsWith('light_');
     const frag={
@@ -169,11 +185,19 @@ export function finishes(emblem,open){
         outgoingLight*=.40+.60*bounce;
         outgoingLight+=totalSpecular*.26;
       `,
+      carbon:`
+        // Flag the horizontal carbon panels to preserve the black twill
+        // under the ceiling softbox, including at grazing angles.
+        float sheen=dot(outgoingLight,vec3(.23,.66,.11));
+        float mask=step(.49,rsPos.y)*step(-1.3,rsPos.z);
+        outgoingLight*=mix(.72,.235/(1.+1.72*sheen),mask);
+        outgoingLight+=diffuseColor.rgb*.61;
+      `,
       glass:`
         float fres=pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),4.);
         float glare=dot(totalSpecular,vec3(.23,.66,.11));
-        diffuseColor.a=clamp(.65+.25*fres+.48*glare,.65,.965);
-        outgoingLight=vec3(.002,.003,.004)+totalSpecular*(.56+.52*fres);
+        diffuseColor.a=clamp(.53+.21*fres+.29*glare,.53,.90);
+        outgoingLight=vec3(.002,.003,.004)+totalSpecular*(.285+.35*fres)/(1.+glare*1.68);
       `,
       light_glass:`
         float fres=pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),3.);
@@ -187,7 +211,7 @@ export function finishes(emblem,open){
         float drl=step(.55,rsPos.y)*(1.-step(1.61,rsPos.z));
         float lens=exp(-focus*focus*1900.)*step(1.61,rsPos.z);
         outgoingLight=.17*outgoingLight+vec3(.90,.955,1.)*
-          (drl*5.7+lens*.68+.042+(.18*(1.-step(.55,rsPos.y))));
+          (drl*7.7+lens*.069+.014+(.78*(1.-step(.55,rsPos.y))));
       `,
       light_emissive_rear:`
         outgoingLight=outgoingLight*.38+vec3(.05,.052,.054);
@@ -195,12 +219,12 @@ export function finishes(emblem,open){
       `,
       keep_badge:`
         // The studio finish uses the monochrome version of the embedded crest.
-        outgoingLight=vec3(dot(outgoingLight,vec3(.31,.60,.09)))*1.8;
+        outgoingLight=vec3(.025+1.68*dot(diffuseColor.rgb,vec3(.31,.60,.09))+.02*totalSpecular.g);
       `,
       interior:'outgoingLight*=.21;',
       trim:`
         // Recessed honeycomb, confined to the front air intake.
-        if(rsPos.z>1.92 && rsPos.y>.164 && rsPos.y<.328 && abs(rsPos.x)<.54 && rsPos.z<2.137){
+        if(rsPos.z>1.92 && rsPos.y>.164 && rsPos.y<.328 && abs(rsPos.x)<.399 && rsPos.z<2.137){
           vec2 a=rsPos.xy*64.;
           vec2 period=vec2(1.,1.73205);
           vec2 u=mod(a,period)-period*.5, v=mod(a+.5*period,period)-.5*period;
@@ -208,7 +232,7 @@ export function finishes(emblem,open){
           float seam=max(h.x,dot(h,vec2(.5,.866)));
           float mesh=smoothstep(.335,.478,seam);
           mesh=mix(mesh,.24,smoothstep(.22,.85,fwidth(a.x)+fwidth(a.y)));
-          outgoingLight=outgoingLight*.11+vec3(.024,.026,.028)*mesh;
+          outgoingLight=outgoingLight*.11+vec3(.065,.067,.07)*mesh;
         }
       `,
       rim:`
@@ -216,8 +240,13 @@ export function finishes(emblem,open){
         float barrel=smoothstep(.81,.909,abs(rsPos.x));
         outgoingLight*=mix(.045,1.,barrel);
       `,
-      disc:'outgoingLight*=mix(.39,1.,rsOpen);',
-      caliper:'outgoingLight*=mix(.55,1.,rsOpen);'
+      disc:`
+        float tilt=rsPos.y-.338;
+        float sweep=1.-smoothstep(.0,.13,abs(tilt+.046));
+        outgoingLight=outgoingLight*mix(.36,.88,rsOpen)
+          +diffuseColor.rgb*mix(.153,.55,rsOpen)*(.78+.46*sweep);
+      `,
+      caliper:'outgoingLight=outgoingLight*mix(.62,1.,rsOpen)+.15*diffuseColor.rgb;'
     }[kind]||'';
     const arch=kind==='tire'||kind==='rim'?`
       float shroud=smoothstep(.43,.69,rsWorld.y);
@@ -234,7 +263,7 @@ export function finishes(emblem,open){
       );
       shader.fragmentShader=shared+'uniform float rsOpen;\n'+shader.fragmentShader.replace(
         '#include <opaque_fragment>',frag+arch+
-        '\noutgoingLight*=mix('+(light?'.42':'.105')+',1.0,rsAO*rsAO);\n#include <opaque_fragment>'
+        '\noutgoingLight*=mix('+(kind==='disc'?'.72':kind==='caliper'?'.36':light?'.42':'.105')+',1.0,rsAO*rsAO);\n#include <opaque_fragment>'
       );
     };
     return m;
