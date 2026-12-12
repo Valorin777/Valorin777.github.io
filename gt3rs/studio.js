@@ -491,7 +491,7 @@ if(!still&&wanted<.1){
     .fromTo('#showroom',{opacity:0},{opacity:1,duration:.84,ease:'power3.out'},.05)
     .fromTo('.heroFoot > *, .heroControls > *,header > :not(.progress)',{opacity:0},{opacity:1,duration:.66,stagger:.045,ease:'power2.out',clearProps:'opacity'},.4);
 }
-import('./car.js?v=6').then(m=>m.showroom(canvas)).then(v=>{
+import('./car.js?v=7').then(m=>m.showroom(canvas)).then(v=>{
   viewer=v;ready=true;dirty=true;
   if(!still&&page===0){
     gsap.fromTo(canvas,{opacity:0},{opacity:1,duration:.42,ease:'sine.inOut',onComplete:()=>{

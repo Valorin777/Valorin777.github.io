@@ -1,4 +1,4 @@
-import {studioLight,crest,axleY,dressPart,finishes} from './finish.js?v=6';
+import {studioLight,crest,axleY,dressPart,finishes} from './finish.js?v=7';
 import * as T from './three.module.min.js';
 import {MeshoptDecoder} from './meshopt_decoder.module.js';
 
@@ -229,6 +229,9 @@ export async function showroom(canvas) {
     const group=new T.Group(),mesh=new T.Mesh(geometry,m);base.add(group);group.add(mesh);
     const side=Math.sign(node.translation[0]),rear=node.translation[2]<0;
     let offset=[0,0,0],pivot,angle=0;
+    // The compressed disc includes a thin overlapping decal carrier.
+    // Place the painted caliper just proud of that plate on both axles.
+    if(kind==='caliper')mesh.position.x=side*.0045;
     if(name==='bumper_rear'&&kind==='trim')group.add(plateTag());
     if(kind==='disc'){
       const bell=new T.Mesh(hardware.bell,hardware.alloy);
