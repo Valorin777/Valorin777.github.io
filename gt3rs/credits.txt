@@ -1,0 +1,85 @@
+911 GT3 RS  /  Независимый интерактивный проект
+
+Автомобиль и свет
+
+Porsche GT3 RS by Black Snow (https://sketchfab.com/BlackSnow02)
+https://sketchfab.com/3d-models/porsche-gt3-rs-e738eae819c34d19a31dd066c45e0f3d
+Creative Commons Attribution 4.0 — https://creativecommons.org/licenses/by/4.0/
+Optimized, separated and compressed for https://github.com/parthgu/garage
+Further changes in this experience: new materials, studio lighting, animated camera,
+wheel and panel motion, simplified illustration of the active rear wing.
+The studio poster and photographic backdrops are AI illustrations.
+
+Записи двигателя
+
+Real recordings of Porsche 911 GT3 RS (991). They are not factory audio of the 992.
+Audio pack from https://github.com/justinagaudelli-eng/supercar-engine-sound/tree/main/public/samples/gt3rs
+Creative Commons Attribution 3.0 — https://creativecommons.org/licenses/by/3.0/
+Changes: excerpts cut, pitch-flattened, looped and level-matched in the sample pack.
+In this site: real-time mixing by throttle, pitch adjustment, filters and room reflections.
+
+Porsche 911 GT3 RS - engine and exhaust sound (YouTube 1t2wz1iLHJ4) — Supercars67
+https://commons.wikimedia.org/wiki/File:Porsche_911_GT3_RS_-_engine_and_exhaust_sound_(YouTube_1t2wz1iLHJ4).opus
+
+Porsche 911 GT3 RS - engine and exhaust sound (YouTube hpwTF8TXcaA) — NEW CARS 2015   Official
+https://commons.wikimedia.org/wiki/File:Porsche_911_GT3_RS_-_engine_and_exhaust_sound_(YouTube_hpwTF8TXcaA).opus
+
+Porsche 911 GT3 RS (991) - engine and exhaust sound (YouTube otznJ2rBoks) — Automotion Media
+https://commons.wikimedia.org/wiki/File:Porsche_911_GT3_RS_(991)_-_engine_and_exhaust_sound_(YouTube_otznJ2rBoks).opus
+
+Паспортные данные и время круга
+
+https://newsroom.porsche.com/de/2022/produkte/porsche-911-gt3-rs-weltpremiere-29178.html
+https://newsroom.porsche.com/de/2022/produkte/porsche-911-gt3-rs-fabelrunde-nuerburgring-nordschleife-30022.html
+Track map adapted from https://github.com/JJYing/Nurburgring-Map (MIT © 2025 JJ Ying, license included inline).
+Animated lap, airflow, component layout and launch are illustrations, not telemetry.
+
+GSAP 3.15.1 — https://gsap.com/standard-license
+
+Three.js  r160
+The MIT License
+
+Copyright © 2010-2023 three.js authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+
+
+Meshoptimizer
+MIT License
+
+Copyright (c) 2016-2026 Arseny Kapoulkine
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
